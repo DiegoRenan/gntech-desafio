@@ -65,7 +65,8 @@ def test_collect_weather_saves_reading(cities_file, api, payload):
     assert reading.humidity == Decimal("96.00")
     assert reading.pressure == Decimal("1020.00")
     assert reading.measured_at == datetime(2026, 11, 30, 13, 10, 5, tzinfo=UTC)
-    assert "Criado: Florianópolis" in output
+    # 13:10 em UTC são 10:10 no fuso de São Paulo.
+    assert "criada: Florianópolis em 30/11/2026 10:10" in output
 
 
 def test_collect_weather_does_not_duplicate_measurement(cities_file, api, payload):
@@ -76,7 +77,7 @@ def test_collect_weather_does_not_duplicate_measurement(cities_file, api, payloa
     output = run_command()
 
     assert WeatherReading.objects.count() == 1
-    assert "já existente" in output
+    assert "já existia" in output
 
 
 def test_collect_weather_saves_new_measurement(cities_file, api, payload):
@@ -130,6 +131,18 @@ def test_collect_weather_continues_after_invalid_value(
 
     assert "Inválida,BR" in stderr.getvalue()
     assert WeatherReading.objects.get().city_name == "Florianópolis"
+
+
+def test_collect_weather_requires_api_key(cities_file, api, settings):
+    settings.OPENWEATHER_API_KEY = ""
+    cities_file("Florianópolis")
+    stderr = StringIO()
+
+    with pytest.raises(CommandError, match="OPENWEATHER_API_KEY"):
+        call_command("collect_weather", stderr=stderr)
+
+    # Nenhum erro por cidade: o comando para antes de começar a coleta.
+    assert stderr.getvalue() == ""
 
 
 def test_collect_weather_rejects_missing_cities_file(cities_file, api):
