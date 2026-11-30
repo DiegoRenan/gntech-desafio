@@ -1,0 +1,35 @@
+{
+  "coord": {"lon": -48.5012, "lat": -27.6146},
+  "weather": [
+    {"id": 300, "main": "Drizzle", "description": "garoa de leve intensidade", "icon": "09d"},
+    {"id": 701, "main": "Mist", "description": "névoa", "icon": "50d"},
+    {"id": 500, "main": "Rain", "description": "chuva leve", "icon": "10d"}
+  ],
+  "base": "stations",
+  "main": {
+    "temp": 23.06,
+    "feels_like": 23.93,
+    "temp_min": 22.57,
+    "temp_max": 23.66,
+    "pressure": 1020,
+    "humidity": 96,
+    "sea_level": 1020,
+    "grnd_level": 1016
+  },
+  "visibility": 4500,
+  "wind": {"speed": 2.68, "deg": 28, "gust": 7.15},
+  "rain": {"1h": 0.51},
+  "clouds": {"all": 100},
+  "dt": 1796044205,
+  "sys": {
+    "type": 2,
+    "id": 2012878,
+    "country": "BR",
+    "sunrise": 1796026247,
+    "sunset": 1796075695
+  },
+  "timezone": -10800,
+  "id": 6323121,
+  "name": "Florianópolis",
+  "cod": 200
+}
