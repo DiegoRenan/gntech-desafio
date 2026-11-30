@@ -64,6 +64,10 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # API pública e somente leitura: sem login nem cadeados no Swagger.
+    "DEFAULT_AUTHENTICATION_CLASSES": [],
+    # Medidas saem como número no JSON, e não como texto.
+    "COERCE_DECIMAL_TO_STRING": False,
 }
 
 SPECTACULAR_SETTINGS = {
