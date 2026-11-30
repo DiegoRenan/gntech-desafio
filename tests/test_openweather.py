@@ -1,24 +1,26 @@
 import json
 from datetime import UTC, datetime
-from pathlib import Path
+from decimal import Decimal
 
 import pytest
 import requests
 
 from weather.services.openweather import (
+    URL,
     OpenWeatherError,
     fetch_weather,
     parse_weather,
 )
 
-FIXTURES = Path(__file__).parent / "fixtures"
 
-
-@pytest.fixture
-def payload():
-    """Resposta real da OpenWeather para Florianópolis."""
-    content = (FIXTURES / "openweather_florianopolis.json").read_text(encoding="utf-8")
-    return json.loads(content)
+def build_response(status_code, body):
+    """Response real do requests, para o raise_for_status executar de verdade."""
+    response = requests.Response()
+    response.status_code = status_code
+    # A URL de uma resposta real contém a chave e aparece na mensagem de erro.
+    response.url = f"{URL}?appid=chave-falsa"
+    response._content = json.dumps(body).encode()
+    return response
 
 
 def test_parse_weather_returns_model_fields(payload):
@@ -26,16 +28,79 @@ def test_parse_weather_returns_model_fields(payload):
         "city_id": 6323121,
         "city_name": "Florianópolis",
         "country": "BR",
-        "temperature": 23.06,
-        "humidity": 96,
-        "pressure": 1020,
+        "temperature": Decimal("23.06"),
+        "humidity": Decimal("96.00"),
+        "pressure": Decimal("1020.00"),
         "measured_at": datetime(2026, 11, 30, 13, 10, 5, tzinfo=UTC),
     }
+
+
+def test_parse_weather_rounds_to_two_decimal_places(payload):
+    payload["main"] = {"temp": -2.675, "humidity": 96.455, "pressure": 1020.004}
+
+    data = parse_weather(payload)
+
+    assert str(data["temperature"]) == "-2.68"
+    assert str(data["humidity"]) == "96.46"
+    assert str(data["pressure"]) == "1020.00"
+
+
+@pytest.mark.parametrize(
+    "main_values",
+    [{"temp": None}, {"temp": "abc"}, {"humidity": float("nan")}],
+)
+def test_parse_weather_rejects_invalid_number(payload, main_values):
+    payload["main"].update(main_values)
+
+    with pytest.raises(OpenWeatherError):
+        parse_weather(payload)
+
+
+def test_parse_weather_rejects_out_of_range_timestamp(payload):
+    payload["dt"] = 10**20
+
+    with pytest.raises(OpenWeatherError):
+        parse_weather(payload)
 
 
 def test_parse_weather_rejects_empty_payload():
     with pytest.raises(OpenWeatherError, match="id"):
         parse_weather({})
+
+
+def test_fetch_weather_returns_payload(monkeypatch, settings, payload):
+    settings.OPENWEATHER_API_KEY = "chave-falsa"
+    calls = []
+
+    def fake_get(url, params, timeout):
+        calls.append((url, params, timeout))
+        return build_response(200, payload)
+
+    monkeypatch.setattr(requests, "get", fake_get)
+
+    assert fetch_weather("Florianopolis,BR") == payload
+    expected_params = {
+        "q": "Florianopolis,BR",
+        "appid": "chave-falsa",
+        "units": "metric",
+        "lang": "pt_br",
+    }
+    assert calls == [(URL, expected_params, 10)]
+
+
+@pytest.mark.parametrize("status_code", [401, 404])
+def test_fetch_weather_reports_http_error_without_leaking_key(
+    monkeypatch, settings, status_code
+):
+    settings.OPENWEATHER_API_KEY = "chave-falsa"
+    response = build_response(status_code, {"cod": status_code})
+    monkeypatch.setattr(requests, "get", lambda url, params, timeout: response)
+
+    with pytest.raises(OpenWeatherError, match=f"status {status_code}") as exc_info:
+        fetch_weather("Florianopolis,BR")
+
+    assert "chave-falsa" not in str(exc_info.value)
+    assert exc_info.value.__suppress_context__
 
 
 def test_fetch_weather_reports_timeout_without_leaking_key(monkeypatch, settings):

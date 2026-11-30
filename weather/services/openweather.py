@@ -1,9 +1,11 @@
 from datetime import UTC, datetime
+from decimal import ROUND_HALF_UP, Decimal
 
 import requests
 from django.conf import settings
 
 URL = "https://api.openweathermap.org/data/2.5/weather"
+TWO_PLACES = Decimal("0.01")
 
 
 class OpenWeatherError(Exception):
@@ -43,6 +45,15 @@ def fetch_weather(city: str) -> dict:
         ) from None
 
 
+def _to_decimal(value) -> Decimal:
+    """Converte para Decimal com duas casas, arredondando a metade para cima."""
+    # Passa por str para não herdar a imprecisão binária do float.
+    number = Decimal(str(value))
+    if not number.is_finite():
+        raise ValueError(f"valor numérico inválido: {value!r}")
+    return number.quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
+
+
 def parse_weather(payload: dict) -> dict:
     """Interpreta os dados retornados pela API do OpenWeather.
 
@@ -56,12 +67,12 @@ def parse_weather(payload: dict) -> dict:
         OpenWeatherError: Se houver falha na interpretação dos dados.
     """
     try:
-        city_id = payload["id"]
+        city_id = int(payload["id"])
         city_name = payload["name"]
         country = payload["sys"]["country"]
-        temperature = payload["main"]["temp"]
-        humidity = payload["main"]["humidity"]
-        pressure = payload["main"]["pressure"]
+        temperature = _to_decimal(payload["main"]["temp"])
+        humidity = _to_decimal(payload["main"]["humidity"])
+        pressure = _to_decimal(payload["main"]["pressure"])
         measured_at = datetime.fromtimestamp(payload["dt"], tz=UTC)
 
         return {
@@ -73,7 +84,8 @@ def parse_weather(payload: dict) -> dict:
             "pressure": pressure,
             "measured_at": measured_at,
         }
-    except (KeyError, TypeError, ValueError) as error:
+    # ArithmeticError cobre o Decimal inválido e o timestamp fora do intervalo.
+    except (KeyError, TypeError, ValueError, ArithmeticError, OSError) as error:
         raise OpenWeatherError(
             f"Resposta inesperada da OpenWeather: {error!r}"
         ) from None
