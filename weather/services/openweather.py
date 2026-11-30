@@ -39,7 +39,7 @@ def fetch_weather(city: str) -> dict:
         status = error.response.status_code if error.response is not None else None
         raise OpenWeatherError(
             f"Falha ao obter dados da OpenWeather "
-            f"({type(error).__name__}, (status {status})"
+            f"({type(error).__name__}, status {status})"
         ) from None
 
 
