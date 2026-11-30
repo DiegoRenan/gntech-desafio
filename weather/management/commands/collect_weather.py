@@ -2,10 +2,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import DataError, IntegrityError
 
 from weather.models import WeatherReading
-from weather.services.cities import CITIES, CitiesFileError, load_cities
+from weather.services.cities import CITIES_FILE, CitiesFileError, load_cities
 from weather.services.openweather import OpenWeatherError, fetch_weather, parse_weather
-
-CITIES_FILE = CITIES / "cities.json"
 
 
 class Command(BaseCommand):

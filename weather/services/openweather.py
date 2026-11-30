@@ -88,4 +88,4 @@ def parse_weather(payload: dict) -> dict:
     except (KeyError, TypeError, ValueError, ArithmeticError, OSError) as error:
         raise OpenWeatherError(
             f"Resposta inesperada da OpenWeather: {error!r}"
-        ) from None
+        ) from error

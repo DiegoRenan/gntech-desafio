@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-CITIES = Path(__file__).parent.parent / "data"
+CITIES_FILE = Path(__file__).parent.parent / "data" / "cities.json"
 
 
 class CitiesFileError(Exception):
