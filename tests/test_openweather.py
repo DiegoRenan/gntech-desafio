@@ -63,8 +63,16 @@ def test_parse_weather_rejects_out_of_range_timestamp(payload):
         parse_weather(payload)
 
 
+def test_parse_weather_rejects_null_section(payload):
+    payload["sys"] = None
+
+    with pytest.raises(OpenWeatherError, match="TypeError"):
+        parse_weather(payload)
+
+
 def test_parse_weather_rejects_empty_payload():
-    with pytest.raises(OpenWeatherError, match="id"):
+    # As aspas exigem o nome do campo: só "id" também casaria com "inválido".
+    with pytest.raises(OpenWeatherError, match="'id'"):
         parse_weather({})
 
 
@@ -101,6 +109,25 @@ def test_fetch_weather_reports_http_error_without_leaking_key(
 
     assert "chave-falsa" not in str(exc_info.value)
     assert exc_info.value.__suppress_context__
+
+
+def test_fetch_weather_requires_api_key(settings):
+    settings.OPENWEATHER_API_KEY = ""
+
+    # Se houvesse requisição, o bloqueio do conftest.py faria o teste falhar.
+    with pytest.raises(OpenWeatherError, match="não está configurada"):
+        fetch_weather("Florianopolis,BR")
+
+
+def test_fetch_weather_rejects_non_json_response(monkeypatch):
+    response = build_response(200, {})
+    response._content = b"<html>erro</html>"
+    monkeypatch.setattr(requests, "get", lambda url, params, timeout: response)
+
+    with pytest.raises(OpenWeatherError, match="JSONDecodeError") as exc_info:
+        fetch_weather("Florianopolis,BR")
+
+    assert "chave-falsa" not in str(exc_info.value)
 
 
 def test_fetch_weather_reports_timeout_without_leaking_key(monkeypatch, settings):

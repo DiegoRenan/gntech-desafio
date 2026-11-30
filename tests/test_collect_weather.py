@@ -65,7 +65,7 @@ def test_collect_weather_saves_reading(cities_file, api, payload):
     assert reading.humidity == Decimal("96.00")
     assert reading.pressure == Decimal("1020.00")
     assert reading.measured_at == datetime(2026, 11, 30, 13, 10, 5, tzinfo=UTC)
-    assert "Florianópolis" in output
+    assert "Criado: Florianópolis" in output
 
 
 def test_collect_weather_does_not_duplicate_measurement(cities_file, api, payload):
