@@ -1,6 +1,14 @@
 import pytest
 
-from weather.services.cities import CitiesFileError, load_cities
+from weather.services.cities import CITIES_FILE, CitiesFileError, load_cities
+
+
+def test_project_cities_file_lists_the_capitals():
+    cities = load_cities(CITIES_FILE)
+
+    # 26 capitais estaduais e Brasília, sem repetições.
+    assert len(cities) == len(set(cities)) == 27
+    assert all(city.endswith(",BR") for city in cities)
 
 
 def test_load_cities_returns_queries(tmp_path):

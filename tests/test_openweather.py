@@ -1,4 +1,5 @@
 import json
+import traceback
 from datetime import UTC, datetime
 from decimal import Decimal
 
@@ -21,6 +22,11 @@ def build_response(status_code, body):
     response.url = f"{URL}?appid=chave-falsa"
     response._content = json.dumps(body).encode()
     return response
+
+
+def assert_key_not_leaked(error):
+    """A chave não aparece na mensagem nem nas exceções encadeadas no traceback."""
+    assert "chave-falsa" not in "".join(traceback.format_exception(error))
 
 
 def test_parse_weather_returns_model_fields(payload):
@@ -107,8 +113,7 @@ def test_fetch_weather_reports_http_error_without_leaking_key(
     with pytest.raises(OpenWeatherError, match=f"status {status_code}") as exc_info:
         fetch_weather("Florianopolis,BR")
 
-    assert "chave-falsa" not in str(exc_info.value)
-    assert exc_info.value.__suppress_context__
+    assert_key_not_leaked(exc_info.value)
 
 
 def test_fetch_weather_requires_api_key(settings):
@@ -127,7 +132,7 @@ def test_fetch_weather_rejects_non_json_response(monkeypatch):
     with pytest.raises(OpenWeatherError, match="JSONDecodeError") as exc_info:
         fetch_weather("Florianopolis,BR")
 
-    assert "chave-falsa" not in str(exc_info.value)
+    assert_key_not_leaked(exc_info.value)
 
 
 def test_fetch_weather_reports_timeout_without_leaking_key(monkeypatch, settings):
@@ -142,6 +147,4 @@ def test_fetch_weather_reports_timeout_without_leaking_key(monkeypatch, settings
     with pytest.raises(OpenWeatherError, match="Timeout") as exc_info:
         fetch_weather("Florianopolis,BR")
 
-    assert "chave-falsa" not in str(exc_info.value)
-    # "from None": a exceção original não aparece no traceback.
-    assert exc_info.value.__suppress_context__
+    assert_key_not_leaked(exc_info.value)
