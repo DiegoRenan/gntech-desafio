@@ -1,0 +1,31 @@
+{
+    "cities": [
+        { "name": "Aracaju", "state": "SE", "country": "BR" },
+        { "name": "Belém", "state": "PA", "country": "BR" },
+        { "name": "Belo Horizonte", "state": "MG", "country": "BR" },
+        { "name": "Boa Vista", "state": "RR", "country": "BR" },
+        { "name": "Brasília", "state": "DF", "country": "BR" },
+        { "name": "Campo Grande", "state": "MS", "country": "BR" },
+        { "name": "Cuiabá", "state": "MT", "country": "BR" },
+        { "name": "Curitiba", "state": "PR", "country": "BR" },
+        { "name": "Florianópolis", "state": "SC", "country": "BR" },
+        { "name": "Fortaleza", "state": "CE", "country": "BR" },
+        { "name": "Goiânia", "state": "GO", "country": "BR" },
+        { "name": "João Pessoa", "state": "PB", "country": "BR" },
+        { "name": "Macapá", "state": "AP", "country": "BR" },
+        { "name": "Maceió", "state": "AL", "country": "BR" },
+        { "name": "Manaus", "state": "AM", "country": "BR" },
+        { "name": "Natal", "state": "RN", "country": "BR" },
+        { "name": "Palmas", "state": "TO", "country": "BR" },
+        { "name": "Porto Alegre", "state": "RS", "country": "BR" },
+        { "name": "Porto Velho", "state": "RO", "country": "BR" },
+        { "name": "Recife", "state": "PE", "country": "BR" },
+        { "name": "Rio Branco", "state": "AC", "country": "BR" },
+        { "name": "Rio de Janeiro", "state": "RJ", "country": "BR" },
+        { "name": "Salvador", "state": "BA", "country": "BR" },
+        { "name": "São Luís", "state": "MA", "country": "BR" },
+        { "name": "São Paulo", "state": "SP", "country": "BR" },
+        { "name": "Teresina", "state": "PI", "country": "BR" },
+        { "name": "Vitória", "state": "ES", "country": "BR" }
+    ]
+}
