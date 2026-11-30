@@ -1,0 +1,6 @@
+target-version = "py313"
+line-length = 88
+
+[lint]
+# Listas em class Meta e em Migration são a convenção do Django.
+ignore = ["RUF012"]
